@@ -1,11 +1,29 @@
 # GTA SPPU 2.0
 
-Map-first Godot project.
+Map-first, mobile-oriented Godot project.
 
-## Version 1.0
-- Campus boundary and grass terrain
-- Internal road network
-- Empty building plots reserved for later phases
+## Version 1.0: campus ground and roads
+- Campus grass surface
+- First-pass outer campus boundary
+- First-pass internal road network
+- White map footprints represented as empty reserved plots
+- No buildings or gameplay objects yet
 
-## Mapping standard
-Target world scale: 1 Godot unit = 1 metre. The supplied campus plan is a schematic reference and must be calibrated against authoritative mapping before geometry is finalized.
+## Scale and orientation
+- Target: 1 Godot unit = 1 metre.
+- North is up on the supplied Pune University Plan.
+- Calibration uses the printed 0–400 m scale bar, measured at approximately 255 image pixels: 400 / 255 = 1.5686 m per source-image pixel.
+- All features use one shared source-image coordinate system. No campus section is independently stretched.
+- The supplied plan is schematic, not a survey drawing. This geometry is a first-pass visual trace and must be checked against current satellite imagery or authoritative campus GIS before it is treated as geographically exact.
+
+## Open in Godot
+Open this repository folder in Godot 4.7.x and run `scenes/main.tscn`.
+
+The current scene is a top-down 3D overview prototype. It is not yet player-controlled and has not been runtime-tested in Godot in this workflow.
+
+## Next mapping work
+1. Refine the outer boundary against a georeferenced satellite image.
+2. Refine road centre-lines and junction connections.
+3. Add all visible reserved white footprints from the reference plan.
+4. Add terrain collision and a walk/drive test scene.
+5. Only then begin building models.
