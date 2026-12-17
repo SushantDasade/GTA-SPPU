@@ -66,3 +66,20 @@ The campus geometry remains a hand-traced approximation of the supplied plan. Ro
 - The outline-derived area differs from the commonly quoted campus acreage, so boundary tracing and scan distortion still need validation against an authoritative GIS/survey layer before claiming exact real-world accuracy.
 
 This is a geometry/reference pass, not a decorative pass. Roads and plot positions remain schematic traces from the supplied raster plan; a scanned campus diagram cannot establish survey-grade coordinates by itself.
+
+## Version 1.5: map measurement audit
+
+- Added a startup audit that measures the traced boundary's width, height, and polygon area from the current shared source-pixel calibration.
+- The audit prints the measured values in the Godot Output panel.
+- It warns when the traced area differs from the university's published approximate 411-acre campus area by more than 2%.
+- The audit intentionally does not stretch or shrink the map to force a match. The printed scale bar and the campus boundary are separate pieces of evidence; if they disagree, the boundary trace or scan distortion must be checked first.
+- Current outline at 400 m / 255 px: approximately 1,678 m east-west, 1,798 m north-south, and 429.9 acres. The 411-acre figure is published by SPPU, so this draft boundary needs a more careful trace before building placement is locked.
+- The official campus directory map enumerates 77 marked places. These names can become a future POI checklist, but no building or POI coordinates should be invented from the directory list alone.
+
+### Map accuracy gate before building work
+
+Do not start building models until:
+1. The perimeter has been traced against a georeferenced source or confirmed campus survey.
+2. Major road junctions are checked against the official campus map and satellite imagery.
+3. The 411-acre published area discrepancy is understood rather than hidden by arbitrary scaling.
+4. Key reference points (Main Gate, Main Building, Jayakar Library, Sports Complex, IUCAA and hostel clusters) are placed from measured map coordinates.
