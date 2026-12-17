@@ -134,9 +134,9 @@ func _build_camera() -> void:
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = 2050.0
     camera.position = Vector3(835.0, 2300.0, -900.0)
+    add_child(camera)
     camera.look_at(Vector3(835.0, 0.0, -900.0), Vector3.UP)
     camera.current = true
-    add_child(camera)
 
 func _make_polygon_mesh(points: PackedVector2Array, height: float) -> ArrayMesh:
     var vertices_2d := PackedVector2Array()
