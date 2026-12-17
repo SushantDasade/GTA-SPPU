@@ -1,0 +1,225 @@
+extends Node3D
+
+# GTA SPPU 2.0 - Version 1.0 campus ground prototype.
+# Source: user-provided "Pune University Plan" image.
+# Calibration: the printed 0-400 m scale bar measures approximately
+# 255 source-image pixels, giving ~1.5686 m per source pixel.
+# This is a hand-traced schematic draft, NOT survey-grade GIS geometry.
+# Keep every feature in this one shared coordinate system.
+
+const METRES_PER_PIXEL: float = 400.0 / 255.0
+const SOURCE_ORIGIN := Vector2(45.0, 39.0)
+const GRASS_Y: float = 0.0
+const ROAD_Y: float = 0.035
+const PLOT_Y: float = 0.02
+const ROAD_WIDTH: float = 8.0
+const BORDER_WIDTH: float = 3.0
+
+var campus_boundary := PackedVector2Array([
+    Vector2(105, 39), Vector2(300, 43), Vector2(490, 47),
+    Vector2(670, 53), Vector2(842, 61), Vector2(880, 230),
+    Vector2(950, 450), Vector2(1040, 690), Vector2(1115, 850),
+    Vector2(1110, 990), Vector2(1060, 1070), Vector2(965, 1120),
+    Vector2(850, 1185), Vector2(780, 1150), Vector2(690, 1085),
+    Vector2(620, 1000), Vector2(555, 900), Vector2(485, 800),
+    Vector2(405, 690), Vector2(330, 585), Vector2(250, 475),
+    Vector2(175, 365), Vector2(105, 260), Vector2(48, 175),
+    Vector2(45, 120), Vector2(70, 75)
+])
+
+# Roads follow the visible dark road centre-lines on the plan.
+# Intersections are deliberately shared in this common image coordinate space.
+var road_paths: Array[PackedVector2Array] = [
+    PackedVector2Array([Vector2(52, 165), Vector2(115, 170), Vector2(205, 165), Vector2(300, 155), Vector2(385, 200), Vector2(470, 235), Vector2(555, 265), Vector2(650, 280), Vector2(750, 300), Vector2(840, 385), Vector2(900, 430)]),
+    PackedVector2Array([Vector2(670, 55), Vector2(675, 160), Vector2(675, 255), Vector2(675, 350), Vector2(650, 430), Vector2(610, 475), Vector2(550, 500), Vector2(490, 520), Vector2(455, 565), Vector2(440, 625), Vector2(475, 690), Vector2(540, 770), Vector2(600, 860), Vector2(650, 970), Vector2(710, 1110)]),
+    PackedVector2Array([Vector2(310, 315), Vector2(385, 255), Vector2(465, 245), Vector2(555, 265)]),
+    PackedVector2Array([Vector2(485, 800), Vector2(545, 755), Vector2(620, 710), Vector2(690, 675), Vector2(765, 650), Vector2(850, 650), Vector2(900, 680)]),
+    PackedVector2Array([Vector2(650, 430), Vector2(710, 450), Vector2(770, 485), Vector2(805, 550), Vector2(790, 640)]),
+    PackedVector2Array([Vector2(600, 860), Vector2(680, 840), Vector2(760, 825), Vector2(835, 790), Vector2(875, 710)]),
+    PackedVector2Array([Vector2(440, 625), Vector2(380, 600), Vector2(320, 555), Vector2(275, 500), Vector2(245, 465)]),
+    PackedVector2Array([Vector2(550, 500), Vector2(520, 445), Vector2(530, 380), Vector2(580, 320), Vector2(650, 280)]),
+    PackedVector2Array([Vector2(455, 565), Vector2(400, 545), Vector2(365, 500), Vector2(350, 440)]),
+    PackedVector2Array([Vector2(710, 1110), Vector2(805, 1080), Vector2(900, 1035), Vector2(990, 970), Vector2(1070, 885)]),
+    PackedVector2Array([Vector2(760, 300), Vector2(785, 370), Vector2(790, 450), Vector2(765, 520), Vector2(765, 650)]),
+    PackedVector2Array([Vector2(620, 710), Vector2(650, 770), Vector2(690, 825), Vector2(760, 825)])
+]
+
+# Pale/white footprints from the plan are represented as empty, flat plots.
+# They are placeholders only: no building meshes are created in this version.
+var empty_plots: Array[PackedVector2Array] = [
+    PackedVector2Array([Vector2(490, 58), Vector2(555, 62), Vector2(550, 105), Vector2(490, 102)]),
+    PackedVector2Array([Vector2(565, 60), Vector2(650, 65), Vector2(645, 190), Vector2(565, 190)]),
+    PackedVector2Array([Vector2(490, 115), Vector2(535, 118), Vector2(530, 205), Vector2(485, 200)]),
+    PackedVector2Array([Vector2(735, 120), Vector2(810, 145), Vector2(785, 245), Vector2(700, 225)]),
+    PackedVector2Array([Vector2(485, 500), Vector2(550, 505), Vector2(540, 565), Vector2(470, 555)]),
+    PackedVector2Array([Vector2(575, 505), Vector2(635, 510), Vector2(630, 585), Vector2(570, 580)]),
+    PackedVector2Array([Vector2(790, 550), Vector2(875, 545), Vector2(875, 635), Vector2(790, 640)]),
+    PackedVector2Array([Vector2(955, 790), Vector2(1060, 785), Vector2(1095, 890), Vector2(1000, 920)]),
+    PackedVector2Array([Vector2(900, 1050), Vector2(970, 1060), Vector2(955, 1110), Vector2(885, 1090)]),
+    PackedVector2Array([Vector2(610, 1120), Vector2(675, 1100), Vector2(710, 1145), Vector2(640, 1170)])
+]
+
+func _ready() -> void:
+    _build_environment()
+    _build_campus_ground()
+    _build_empty_plots()
+    _build_roads()
+    _build_boundary_line()
+    _build_camera()
+
+func _build_environment() -> void:
+    var world := WorldEnvironment.new()
+    var environment := Environment.new()
+    environment.background_mode = Environment.BG_SKY
+    environment.sky = Sky.new()
+    environment.sky.sky_material = ProceduralSkyMaterial.new()
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    environment.ambient_light_color = Color(0.78, 0.82, 0.72)
+    environment.ambient_light_energy = 0.65
+    world.environment = environment
+    add_child(world)
+
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-55.0, -25.0, 0.0)
+    sun.light_energy = 1.15
+    sun.shadow_enabled = false
+    add_child(sun)
+
+func _build_campus_ground() -> void:
+    var mesh_instance := MeshInstance3D.new()
+    mesh_instance.name = "CampusGrass"
+    mesh_instance.mesh = _make_polygon_mesh(campus_boundary, GRASS_Y)
+    mesh_instance.material_override = _material(Color(0.48, 0.60, 0.24), 1.0)
+    add_child(mesh_instance)
+
+func _build_empty_plots() -> void:
+    var parent := Node3D.new()
+    parent.name = "EmptyBuildingPlots"
+    add_child(parent)
+    for i in range(empty_plots.size()):
+        var plot := MeshInstance3D.new()
+        plot.name = "ReservedPlot_%02d" % (i + 1)
+        plot.mesh = _make_polygon_mesh(empty_plots[i], PLOT_Y)
+        plot.material_override = _material(Color(0.86, 0.87, 0.80), 1.0)
+        parent.add_child(plot)
+
+func _build_roads() -> void:
+    var parent := Node3D.new()
+    parent.name = "CampusRoadNetwork"
+    add_child(parent)
+    for i in range(road_paths.size()):
+        var road := MeshInstance3D.new()
+        road.name = "Road_%02d" % (i + 1)
+        road.mesh = _make_road_mesh(road_paths[i], ROAD_WIDTH, ROAD_Y)
+        road.material_override = _material(Color(0.22, 0.23, 0.21), 0.95)
+        parent.add_child(road)
+
+func _build_boundary_line() -> void:
+    var parent := Node3D.new()
+    parent.name = "CampusBoundary"
+    add_child(parent)
+    var points := _to_world(campus_boundary)
+    for i in range(points.size()):
+        var a: Vector3 = points[i]
+        var b: Vector3 = points[(i + 1) % points.size()]
+        var segment := MeshInstance3D.new()
+        segment.name = "BoundarySegment_%02d" % i
+        segment.mesh = _make_strip(a, b, BORDER_WIDTH, 0.08)
+        segment.material_override = _material(Color(0.18, 0.22, 0.13), 1.0)
+        parent.add_child(segment)
+
+func _build_camera() -> void:
+    var camera := Camera3D.new()
+    camera.name = "OverviewCamera"
+    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    camera.size = 2050.0
+    camera.position = Vector3(835.0, 2300.0, -900.0)
+    camera.look_at(Vector3(835.0, 0.0, -900.0), Vector3.UP)
+    camera.current = true
+    add_child(camera)
+
+func _make_polygon_mesh(points: PackedVector2Array, height: float) -> ArrayMesh:
+    var vertices_2d := PackedVector2Array()
+    for p in points:
+        vertices_2d.append(_to_world_point(p))
+    var triangles := Geometry2D.triangulate_polygon(vertices_2d)
+    var vertices := PackedVector3Array()
+    var normals := PackedVector3Array()
+    var indices := PackedInt32Array()
+    for p in vertices_2d:
+        vertices.append(Vector3(p.x, height, p.y))
+        normals.append(Vector3.UP)
+    for index in triangles:
+        indices.append(index)
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_NORMAL] = normals
+    arrays[Mesh.ARRAY_INDEX] = indices
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    return mesh
+
+func _make_road_mesh(path: PackedVector2Array, width: float, height: float) -> ArrayMesh:
+    var points := _to_world(path)
+    var vertices := PackedVector3Array()
+    var normals := PackedVector3Array()
+    var indices := PackedInt32Array()
+    for i in range(points.size() - 1):
+        var a: Vector3 = points[i]
+        var b: Vector3 = points[i + 1]
+        var direction := Vector2(b.x - a.x, b.z - a.z).normalized()
+        var side := Vector2(-direction.y, direction.x) * width * 0.5
+        var base := vertices.size()
+        vertices.append(Vector3(a.x + side.x, height, a.z + side.y))
+        vertices.append(Vector3(a.x - side.x, height, a.z - side.y))
+        vertices.append(Vector3(b.x + side.x, height, b.z + side.y))
+        vertices.append(Vector3(b.x - side.x, height, b.z - side.y))
+        for j in range(4):
+            normals.append(Vector3.UP)
+        indices.append_array(PackedInt32Array([base, base + 1, base + 2, base + 2, base + 1, base + 3]))
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_NORMAL] = normals
+    arrays[Mesh.ARRAY_INDEX] = indices
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    return mesh
+
+func _make_strip(a: Vector3, b: Vector3, width: float, height: float) -> ArrayMesh:
+    var d := Vector2(b.x - a.x, b.z - a.z).normalized()
+    var side := Vector2(-d.y, d.x) * width * 0.5
+    var vertices := PackedVector3Array([
+        Vector3(a.x + side.x, height, a.z + side.y),
+        Vector3(a.x - side.x, height, a.z - side.y),
+        Vector3(b.x + side.x, height, b.z + side.y),
+        Vector3(b.x - side.x, height, b.z - side.y)
+    ])
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = vertices
+    arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+    arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 2, 1, 3])
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    return mesh
+
+func _to_world(points: PackedVector2Array) -> Array[Vector3]:
+    var result: Array[Vector3] = []
+    for p in points:
+        var q := _to_world_point(p)
+        result.append(Vector3(q.x, 0.0, q.y))
+    return result
+
+func _to_world_point(source: Vector2) -> Vector2:
+    return Vector2(
+        (source.x - SOURCE_ORIGIN.x) * METRES_PER_PIXEL,
+        -(source.y - SOURCE_ORIGIN.y) * METRES_PER_PIXEL
+    )
+
+func _material(color: Color, roughness: float) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    return material
