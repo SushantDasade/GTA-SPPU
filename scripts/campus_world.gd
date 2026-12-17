@@ -135,7 +135,7 @@ func _build_camera() -> void:
     camera.size = 2050.0
     camera.position = Vector3(835.0, 2300.0, -900.0)
     add_child(camera)
-    camera.look_at(Vector3(835.0, 0.0, -900.0), Vector3.UP)
+    camera.look_at(Vector3(835.0, 0.0, -900.0), Vector3(0.0, 0.0, -1.0))
     camera.current = true
 
 func _make_polygon_mesh(points: PackedVector2Array, height: float) -> ArrayMesh:
