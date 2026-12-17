@@ -23,13 +23,29 @@ func _ready() -> void:
     _build_camera()
     _build_hud()
     add_to_group("player")
+    _setup_input_actions()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _setup_input_actions() -> void:
+    var mappings := {
+        "move_left": [KEY_A, KEY_LEFT],
+        "move_right": [KEY_D, KEY_RIGHT],
+        "move_forward": [KEY_W, KEY_UP],
+        "move_back": [KEY_S, KEY_DOWN]
+    }
+    for action in mappings:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        for keycode in mappings[action]:
+            var key_event := InputEventKey.new()
+            key_event.physical_keycode = keycode
+            InputMap.action_add_event(action, key_event)
 
 func _physics_process(delta: float) -> void:
     var input_2d := move_input
     if not hud or not hud.has_method("has_touch_input") or not hud.has_touch_input():
         input_2d = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    var direction := (transform.basis * Vector3(input_2d.x, 0.0, input_2d.y)).normalized()
+    var direction := Vector3(input_2d.x, 0.0, input_2d.y).rotated(Vector3.UP, camera_yaw).normalized()
     var speed := SPRINT_SPEED if sprinting or Input.is_key_pressed(KEY_SHIFT) else WALK_SPEED
     if direction:
         velocity.x = direction.x * speed
@@ -129,7 +145,7 @@ func _build_camera() -> void:
     camera.current = true
     camera.fov = 70.0
     camera.position = Vector3(0.0, 2.0, 7.0)
-    camera_pivot.add_child(camera)
+    add_child(camera)
 
 func _build_hud() -> void:
     var script = load("res://scripts/mobile_hud.gd")
