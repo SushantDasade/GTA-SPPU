@@ -47,16 +47,39 @@ var road_paths: Array[PackedVector2Array] = [
 # Pale/white footprints from the plan are represented as empty, flat plots.
 # They are placeholders only: no building meshes are created in this version.
 var empty_plots: Array[PackedVector2Array] = [
-    PackedVector2Array([Vector2(490, 58), Vector2(555, 62), Vector2(550, 105), Vector2(490, 102)]),
-    PackedVector2Array([Vector2(565, 60), Vector2(650, 65), Vector2(645, 190), Vector2(565, 190)]),
-    PackedVector2Array([Vector2(490, 115), Vector2(535, 118), Vector2(530, 205), Vector2(485, 200)]),
-    PackedVector2Array([Vector2(735, 120), Vector2(810, 145), Vector2(785, 245), Vector2(700, 225)]),
-    PackedVector2Array([Vector2(485, 500), Vector2(550, 505), Vector2(540, 565), Vector2(470, 555)]),
-    PackedVector2Array([Vector2(575, 505), Vector2(635, 510), Vector2(630, 585), Vector2(570, 580)]),
-    PackedVector2Array([Vector2(790, 550), Vector2(875, 545), Vector2(875, 635), Vector2(790, 640)]),
-    PackedVector2Array([Vector2(955, 790), Vector2(1060, 785), Vector2(1095, 890), Vector2(1000, 920)]),
-    PackedVector2Array([Vector2(900, 1050), Vector2(970, 1060), Vector2(955, 1110), Vector2(885, 1090)]),
-    PackedVector2Array([Vector2(610, 1120), Vector2(675, 1100), Vector2(710, 1145), Vector2(640, 1170)])
+    # North and north-east clusters.
+    PackedVector2Array([Vector2(490,58),Vector2(555,62),Vector2(550,105),Vector2(490,102)]),
+    PackedVector2Array([Vector2(565,60),Vector2(650,65),Vector2(645,190),Vector2(565,190)]),
+    PackedVector2Array([Vector2(490,115),Vector2(535,118),Vector2(530,205),Vector2(485,200)]),
+    PackedVector2Array([Vector2(735,120),Vector2(810,145),Vector2(785,245),Vector2(700,225)]),
+    PackedVector2Array([Vector2(675,285),Vector2(700,290),Vector2(695,315),Vector2(670,310)]),
+    PackedVector2Array([Vector2(720,300),Vector2(745,310),Vector2(738,335),Vector2(713,325)]),
+    PackedVector2Array([Vector2(765,325),Vector2(790,338),Vector2(780,360),Vector2(755,348)]),
+    PackedVector2Array([Vector2(805,165),Vector2(822,175),Vector2(805,210),Vector2(790,200)]),
+    # Central academic and administrative clusters.
+    PackedVector2Array([Vector2(485,500),Vector2(550,505),Vector2(540,565),Vector2(470,555)]),
+    PackedVector2Array([Vector2(575,505),Vector2(635,510),Vector2(630,585),Vector2(570,580)]),
+    PackedVector2Array([Vector2(455,585),Vector2(485,590),Vector2(480,620),Vector2(450,615)]),
+    PackedVector2Array([Vector2(500,590),Vector2(530,595),Vector2(525,625),Vector2(495,620)]),
+    PackedVector2Array([Vector2(545,610),Vector2(575,615),Vector2(570,645),Vector2(540,640)]),
+    PackedVector2Array([Vector2(595,600),Vector2(625,605),Vector2(620,635),Vector2(590,630)]),
+    PackedVector2Array([Vector2(650,465),Vector2(680,475),Vector2(675,505),Vector2(645,495)]),
+    PackedVector2Array([Vector2(700,475),Vector2(730,485),Vector2(725,515),Vector2(695,505)]),
+    PackedVector2Array([Vector2(735,520),Vector2(765,530),Vector2(755,560),Vector2(725,550)]),
+    PackedVector2Array([Vector2(790,550),Vector2(875,545),Vector2(875,635),Vector2(790,640)]),
+    # Southern services and residential footprints.
+    PackedVector2Array([Vector2(810,680),Vector2(840,690),Vector2(835,720),Vector2(805,710)]),
+    PackedVector2Array([Vector2(850,705),Vector2(880,715),Vector2(875,745),Vector2(845,735)]),
+    PackedVector2Array([Vector2(820,755),Vector2(850,765),Vector2(845,795),Vector2(815,785)]),
+    PackedVector2Array([Vector2(865,770),Vector2(895,780),Vector2(890,810),Vector2(860,800)]),
+    PackedVector2Array([Vector2(805,820),Vector2(835,830),Vector2(830,860),Vector2(800,850)]),
+    PackedVector2Array([Vector2(850,845),Vector2(880,855),Vector2(875,885),Vector2(845,875)]),
+    PackedVector2Array([Vector2(955,790),Vector2(1060,785),Vector2(1095,890),Vector2(1000,920)]),
+    PackedVector2Array([Vector2(900,1050),Vector2(970,1060),Vector2(955,1110),Vector2(885,1090)]),
+    PackedVector2Array([Vector2(610,1120),Vector2(675,1100),Vector2(710,1145),Vector2(640,1170)]),
+    PackedVector2Array([Vector2(730,1000),Vector2(755,1005),Vector2(750,1035),Vector2(725,1030)]),
+    PackedVector2Array([Vector2(765,1050),Vector2(790,1055),Vector2(785,1085),Vector2(760,1080)]),
+    PackedVector2Array([Vector2(825,1100),Vector2(850,1105),Vector2(845,1135),Vector2(820,1130)])
 ]
 
 func _ready() -> void:
