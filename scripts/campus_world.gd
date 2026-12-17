@@ -83,12 +83,38 @@ var empty_plots: Array[PackedVector2Array] = [
 ]
 
 func _ready() -> void:
+    _run_map_audit()
     _build_environment()
     _build_campus_ground()
     _build_empty_plots()
     _build_roads()
     _build_boundary_line()
     _build_player()
+
+func _run_map_audit() -> void:
+    # Print measured dimensions from the actual traced boundary. These values
+    # deliberately do not rescale the map to force agreement with published acreage.
+    var min_x := INF
+    var max_x := -INF
+    var min_y := INF
+    var max_y := -INF
+    var twice_area := 0.0
+    for i in range(campus_boundary.size()):
+        var a: Vector2 = campus_boundary[i]
+        var b: Vector2 = campus_boundary[(i + 1) % campus_boundary.size()]
+        min_x = minf(min_x, a.x)
+        max_x = maxf(max_x, a.x)
+        min_y = minf(min_y, a.y)
+        max_y = maxf(max_y, a.y)
+        twice_area += a.x * b.y - b.x * a.y
+    var area_m2 := absf(twice_area) * 0.5 * METRES_PER_PIXEL * METRES_PER_PIXEL
+    var acres := area_m2 / 4046.8564224
+    print("SPPU MAP AUDIT | scale: ", snappedf(METRES_PER_PIXEL, 0.001), " m/source-px")
+    print("SPPU MAP AUDIT | traced bounds: ", snappedf((max_x - min_x) * METRES_PER_PIXEL, 1.0), " m x ", snappedf((max_y - min_y) * METRES_PER_PIXEL, 1.0), " m")
+    print("SPPU MAP AUDIT | traced polygon area: ", snappedf(acres, 0.1), " acres")
+    print("SPPU MAP AUDIT | official published campus area: about 411 acres; do not auto-scale to this figure.")
+    if absf(acres - 411.0) / 411.0 > 0.02:
+        push_warning("SPPU map outline differs from the published 411-acre campus area by more than 2%. Recheck boundary tracing and scan calibration before adding buildings.")
 
 func _build_environment() -> void:
     var world := WorldEnvironment.new()
