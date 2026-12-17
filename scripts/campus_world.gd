@@ -65,7 +65,7 @@ func _ready() -> void:
     _build_empty_plots()
     _build_roads()
     _build_boundary_line()
-    _build_camera()
+    _build_player()
 
 func _build_environment() -> void:
     var world := WorldEnvironment.new()
@@ -91,6 +91,14 @@ func _build_campus_ground() -> void:
     mesh_instance.mesh = _make_polygon_mesh(campus_boundary, GRASS_Y)
     mesh_instance.material_override = _material(Color(0.48, 0.60, 0.24), 1.0)
     add_child(mesh_instance)
+
+    # Walkable collision surface generated from the same campus polygon.
+    var ground_body := StaticBody3D.new()
+    ground_body.name = "CampusGroundCollision"
+    var ground_collision := CollisionShape3D.new()
+    ground_collision.shape = mesh_instance.mesh.create_trimesh_shape()
+    ground_body.add_child(ground_collision)
+    add_child(ground_body)
 
 func _build_empty_plots() -> void:
     var parent := Node3D.new()
@@ -127,6 +135,14 @@ func _build_boundary_line() -> void:
         segment.mesh = _make_strip(a, b, BORDER_WIDTH, 0.08)
         segment.material_override = _material(Color(0.18, 0.22, 0.13), 1.0)
         parent.add_child(segment)
+
+func _build_player() -> void:
+    var player_script = load("res://scripts/player_controller.gd")
+    var player = CharacterBody3D.new()
+    player.set_script(player_script)
+    var spawn := _to_world_point(Vector2(550.0, 600.0))
+    player.position = Vector3(spawn.x, 0.15, spawn.y)
+    add_child(player)
 
 func _build_camera() -> void:
     var camera := Camera3D.new()
