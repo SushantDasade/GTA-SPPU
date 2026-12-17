@@ -19,13 +19,13 @@ Map-first, mobile-oriented Godot project.
 ## Open in Godot
 Open this repository folder in Godot 4.7.x and run `scenes/main.tscn`.
 
-The current scene is a top-down 3D overview prototype. It is not yet player-controlled and has not been runtime-tested in Godot in this workflow.
+The current scene includes a third-person low-poly player, mobile movement/look controls, and a prototype flight toggle. Runtime testing on the target Android device is still required.
 
 ## Next mapping work
-1. Refine the outer boundary against a georeferenced satellite image.
-2. Refine road centre-lines and junction connections.
-3. Add all visible reserved white footprints from the reference plan.
-4. Add terrain collision and a walk/drive test scene.
+1. Calibrate the traced boundary against authoritative campus GIS or georeferenced imagery.
+2. Refine road centre-lines, widths, and junctions against the printed plan.
+3. Finish tracing every reserved white footprint while keeping all coordinates in the same metre scale.
+4. Compare measured campus dimensions and area against a reliable survey reference.
 5. Only then begin building models.
 
 ## Version 1.2: first walkable prototype
@@ -55,3 +55,14 @@ This project has been updated in GitHub, but it has not been run in a Godot runt
 - Added low perimeter collision barriers to help keep the player within the campus boundary.
 
 The campus geometry remains a hand-traced approximation of the supplied plan. Road alignment, plot positions, and boundary accuracy still need further map-reference refinement. This build has not been executed in Godot by the assistant; test it on the target device.
+
+## Version 1.4: reference-scale mapping pass
+
+- Expanded the reserved white building/structure footprints from 10 coarse placeholders to 30 individually traced flat plots, keeping them empty for later building work.
+- Preserved one shared coordinate system for boundary, roads, and plots.
+- Retained the source-plan scale-bar calibration: 400 metres / approximately 255 pixels = 1.5686 metres per source pixel.
+- At this calibration, the current traced campus outline spans approximately 1.68 km east-west and 1.80 km north-south. Its polygon area is approximately 1.74 km² (about 430 acres). These are derived from the current hand-traced outline, not survey measurements.
+- The scale bar is the controlling reference. Do not independently stretch individual zones or buildings to make them fit.
+- The outline-derived area differs from the commonly quoted campus acreage, so boundary tracing and scan distortion still need validation against an authoritative GIS/survey layer before claiming exact real-world accuracy.
+
+This is a geometry/reference pass, not a decorative pass. Roads and plot positions remain schematic traces from the supplied raster plan; a scanned campus diagram cannot establish survey-grade coordinates by itself.
