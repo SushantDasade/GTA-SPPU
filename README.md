@@ -43,3 +43,15 @@ Controls are a first functional prototype, not yet the final PUBG/BGMI-style HUD
 ## Test notes
 
 This project has been updated in GitHub, but it has not been run in a Godot runtime by the assistant. Test on the target Android device. If the player spawns outside the ground, falls through it, or a script error appears, send the full debugger message and screenshot.
+
+## Version 1.3: flight and campus surface pass
+
+- Added a FLY toggle for free-flight exploration.
+- Added hold-to-rise and hold-to-descend buttons.
+- Added BOOST for faster ground movement and faster flight.
+- Jump while flying exits flight mode and begins a controlled descent.
+- Keyboard flight altitude: E to rise, Q to descend; Shift boosts.
+- Added rounded road junction caps to reduce gaps at bends and intersections.
+- Added low perimeter collision barriers to help keep the player within the campus boundary.
+
+The campus geometry remains a hand-traced approximation of the supplied plan. Road alignment, plot positions, and boundary accuracy still need further map-reference refinement. This build has not been executed in Godot by the assistant; test it on the target device.
