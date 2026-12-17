@@ -119,8 +119,23 @@ func _build_roads() -> void:
         var road := MeshInstance3D.new()
         road.name = "Road_%02d" % (i + 1)
         road.mesh = _make_road_mesh(road_paths[i], ROAD_WIDTH, ROAD_Y)
-        road.material_override = _material(Color(0.22, 0.23, 0.21), 0.95)
+        road.material_override = _material(Color(0.24, 0.25, 0.23), 0.98)
         parent.add_child(road)
+
+        # Rounded junctions/corners prevent visible gaps between road segments.
+        for point in road_paths[i]:
+            var cap := MeshInstance3D.new()
+            cap.name = "RoadJoin_%02d_%03d" % [i + 1, parent.get_child_count()]
+            var disc := CylinderMesh.new()
+            disc.top_radius = ROAD_WIDTH * 0.5
+            disc.bottom_radius = ROAD_WIDTH * 0.5
+            disc.height = 0.045
+            disc.radial_segments = 12
+            cap.mesh = disc
+            var world_point := _to_world_point(point)
+            cap.position = Vector3(world_point.x, ROAD_Y, world_point.y)
+            cap.material_override = road.material_override
+            parent.add_child(cap)
 
 func _build_boundary_line() -> void:
     var parent := Node3D.new()
@@ -135,6 +150,19 @@ func _build_boundary_line() -> void:
         segment.mesh = _make_strip(a, b, BORDER_WIDTH, 0.08)
         segment.material_override = _material(Color(0.18, 0.22, 0.13), 1.0)
         parent.add_child(segment)
+
+        # Low invisible boundary barrier keeps the player inside the campus.
+        var wall := StaticBody3D.new()
+        wall.name = "BoundaryCollider_%02d" % i
+        var wall_shape := CollisionShape3D.new()
+        var box := BoxShape3D.new()
+        var length := Vector2(b.x - a.x, b.z - a.z).length()
+        box.size = Vector3(length + 1.0, 3.0, 1.2)
+        wall_shape.shape = box
+        wall.add_child(wall_shape)
+        wall.position = (a + b) * 0.5 + Vector3(0.0, 1.5, 0.0)
+        wall.rotation.y = atan2(-(b.z - a.z), b.x - a.x)
+        parent.add_child(wall)
 
 func _build_player() -> void:
     var player_script = load("res://scripts/player_controller.gd")
