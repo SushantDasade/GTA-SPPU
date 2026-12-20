@@ -58,7 +58,7 @@ The campus geometry remains a hand-traced approximation of the supplied plan. Ro
 
 ## Version 1.4: reference-scale mapping pass
 
-- Expanded the reserved white building/structure footprints from 10 coarse placeholders to 30 individually traced flat plots, keeping them empty for later building work. One footprint entirely outside the traced boundary was removed pending accurate remapping; 29 placeholders remain.
+- Expanded the reserved white building/structure footprints from 10 coarse placeholders to 30 individually traced flat plots, keeping them empty for later building work. One footprint entirely outside the traced boundary was removed pending accurate remapping; 28 placeholders remain after reserving the Main Building footprint.
 - Preserved one shared coordinate system for boundary, roads, and plots.
 - Retained the source-plan scale-bar calibration: 400 metres / approximately 255 pixels = 1.5686 metres per source pixel.
 - At this calibration, the current traced campus outline spans approximately 1.68 km east-west and 1.80 km north-south. Its polygon area is approximately 1.74 km² (about 430 acres). These are derived from the current hand-traced outline, not survey measurements.
