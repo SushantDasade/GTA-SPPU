@@ -103,3 +103,13 @@ Do not start building models until:
 - Re-fetched the changed scripts from GitHub after committing to verify the saved contents.
 
 This is a source review and defensive-fix pass, not a claim of runtime certification. Godot 4.7.2 editor/import/play testing on Android is still required. Known limitations remain: the campus map is a hand-traced schematic, buildings and named POIs are not yet modelled, and the HUD does not yet support drag-to-reposition, resizing, opacity controls, or saved layouts.
+
+
+## Version 1.8: Main Building integration
+
+- Added the Main Building scene under `scenes/buildings/main_building.tscn` and instantiated it from the campus world.
+- Occupied the large central-east reserved footprint (removed its empty plot marker).
+- Placement centre is traced-plan coordinate (832.5, 592.5); the model's long axis is aligned north-south and its entrance faces east.
+- Placement is provisional: the source plan is schematic and the Main Building footprint/location has not yet been confirmed against a georeferenced campus source.
+- The integrated scene is a lightweight blockout using the model's estimated overall footprint and massing. It is **not** the detailed 1.8.1 model export; detailed facade/windows/entrance elements still need to be merged.
+- Static source review only. Godot 4.7.2 import, parser, collision and Android runtime checks remain pending.
