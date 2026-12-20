@@ -180,7 +180,13 @@ func _build_hud() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.add_child(root)
 
-    joystick_control = hud_script.new()
+    var joystick_node := hud_script.new() as Control
+    if joystick_node == null:
+        push_error("Mobile HUD script must extend Control.")
+        hud.queue_free()
+        hud = null
+        return
+    joystick_control = joystick_node
     joystick_control.name = "VirtualJoystick"
     joystick_control.set("player", self)
     root.add_child(joystick_control)
