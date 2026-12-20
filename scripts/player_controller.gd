@@ -182,7 +182,7 @@ func _build_hud() -> void:
 
     joystick_control = hud_script.new()
     joystick_control.name = "VirtualJoystick"
-    joystick_control.player = self
+    joystick_control.set("player", self)
     root.add_child(joystick_control)
 
     _add_hold_button(root, "SPRINT", Vector2(-150.0, -190.0), func(value: bool): sprinting = value)
