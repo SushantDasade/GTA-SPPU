@@ -20,6 +20,7 @@ var camera_yaw := 0.0
 var camera_pitch := deg_to_rad(-12.0)
 var camera_distance := 7.0
 var hud: CanvasLayer
+var joystick_control: Control
 var camera: Camera3D
 
 func _ready() -> void:
@@ -48,7 +49,7 @@ func _setup_input_actions() -> void:
 
 func _physics_process(delta: float) -> void:
     var input_2d := move_input
-    if not hud or not hud.has_method("has_touch_input") or not hud.has_touch_input():
+    if not is_instance_valid(joystick_control) or not joystick_control.has_method("has_touch_input") or not joystick_control.has_touch_input():
         input_2d = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
     var direction := Vector3(input_2d.x, 0.0, input_2d.y).rotated(Vector3.UP, camera_yaw).normalized()
@@ -179,10 +180,10 @@ func _build_hud() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.add_child(root)
 
-    var joystick = hud_script.new()
-    joystick.name = "VirtualJoystick"
-    joystick.player = self
-    root.add_child(joystick)
+    joystick_control = hud_script.new()
+    joystick_control.name = "VirtualJoystick"
+    joystick_control.player = self
+    root.add_child(joystick_control)
 
     _add_hold_button(root, "SPRINT", Vector2(-150.0, -190.0), func(value: bool): sprinting = value)
     _add_press_button(root, "JUMP", Vector2(-130.0, -95.0), func(): jump_requested = true)
