@@ -14,6 +14,7 @@ const ROAD_Y: float = 0.035
 const PLOT_Y: float = 0.02
 const ROAD_WIDTH: float = 8.0
 const BORDER_WIDTH: float = 3.0
+const MAIN_BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/main_building.tscn")
 
 var campus_boundary := PackedVector2Array([
     Vector2(105, 39), Vector2(300, 43), Vector2(490, 47),
@@ -66,7 +67,7 @@ var empty_plots: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(650,465),Vector2(680,475),Vector2(675,505),Vector2(645,495)]),
     PackedVector2Array([Vector2(700,475),Vector2(730,485),Vector2(725,515),Vector2(695,505)]),
     PackedVector2Array([Vector2(735,520),Vector2(765,530),Vector2(755,560),Vector2(725,550)]),
-    PackedVector2Array([Vector2(790,550),Vector2(875,545),Vector2(875,635),Vector2(790,640)]),
+    # ReservedPlot_18 is occupied by the Main Building scene instantiated below.
     # Southern services and residential footprints.
     PackedVector2Array([Vector2(810,680),Vector2(840,690),Vector2(835,720),Vector2(805,710)]),
     PackedVector2Array([Vector2(850,705),Vector2(880,715),Vector2(875,745),Vector2(845,735)]),
@@ -86,6 +87,7 @@ func _ready() -> void:
     _build_environment()
     _build_campus_ground()
     _build_empty_plots()
+    _build_main_building()
     _build_roads()
     _build_boundary_line()
     _build_player()
@@ -158,6 +160,20 @@ func _build_empty_plots() -> void:
         plot.mesh = _make_polygon_mesh(empty_plots[i], PLOT_Y)
         plot.material_override = _material(Color(0.86, 0.87, 0.80), 1.0)
         parent.add_child(plot)
+
+func _build_main_building() -> void:
+    # Estimated 91.4 m long axis aligned north-south inside the large central-east
+    # reserved footprint. The model entrance (+Z) faces east after this rotation.
+    # The source campus plan is schematic, so this placement remains provisional.
+    var building := MAIN_BUILDING_SCENE.instantiate() as Node3D
+    if building == null:
+        push_error("Main Building scene could not be instantiated as Node3D.")
+        return
+    building.name = "SPPU_Main_Building"
+    var world_centre := _to_world_point(Vector2(832.5, 592.5))
+    building.position = Vector3(world_centre.x, 0.0, world_centre.y)
+    building.rotation.y = deg_to_rad(90.0)
+    add_child(building)
 
 func _build_roads() -> void:
     var parent := Node3D.new()
