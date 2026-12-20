@@ -58,7 +58,7 @@ The campus geometry remains a hand-traced approximation of the supplied plan. Ro
 
 ## Version 1.4: reference-scale mapping pass
 
-- Expanded the reserved white building/structure footprints from 10 coarse placeholders to 30 individually traced flat plots, keeping them empty for later building work.
+- Expanded the reserved white building/structure footprints from 10 coarse placeholders to 30 individually traced flat plots, keeping them empty for later building work. One footprint entirely outside the traced boundary was removed pending accurate remapping; 29 placeholders remain.
 - Preserved one shared coordinate system for boundary, roads, and plots.
 - Retained the source-plan scale-bar calibration: 400 metres / approximately 255 pixels = 1.5686 metres per source pixel.
 - At this calibration, the current traced campus outline spans approximately 1.68 km east-west and 1.80 km north-south. Its polygon area is approximately 1.74 km² (about 430 acres). These are derived from the current hand-traced outline, not survey measurements.
@@ -83,6 +83,14 @@ Do not start building models until:
 2. Major road junctions are checked against the official campus map and satellite imagery.
 3. The 411-acre published area discrepancy is understood rather than hidden by arbitrary scaling.
 4. Key reference points (Main Gate, Main Building, Jayakar Library, Sports Complex, IUCAA and hostel clusters) are placed from measured map coordinates.
+
+## Version 1.7: mobile controls and geometry corrections
+
+- Moved the shared southern road endpoint inward so the connected road paths remain within the current traced boundary.
+- Removed one reserved footprint that was entirely outside the traced boundary rather than inventing a new real-world location for it.
+- Moved the camera-look touch zone above the BOOST button to prevent overlapping touch handling.
+- Synchronized the FLY button label and pressed state when flight is exited using JUMP.
+- Reset vertical flight controls whenever flight mode is disabled.
 
 ## Version 1.6: second-pass code review and defensive fixes
 
