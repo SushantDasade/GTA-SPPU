@@ -2,7 +2,10 @@ extends CharacterBody3D
 
 const WALK_SPEED := 7.0
 const SPRINT_SPEED := 12.0
+const FLIGHT_SPEED := 9.0
+const FLIGHT_BOOST_SPEED := 16.0
 const JUMP_VELOCITY := 5.0
+const GRAVITY := 18.0
 const MOUSE_SENSITIVITY := 0.003
 const TOUCH_SENSITIVITY := 0.006
 
@@ -17,8 +20,6 @@ var camera_yaw := 0.0
 var camera_pitch := deg_to_rad(-12.0)
 var camera_distance := 7.0
 var hud: CanvasLayer
-
-var camera_pivot: Node3D
 var camera: Camera3D
 
 func _ready() -> void:
@@ -49,11 +50,12 @@ func _physics_process(delta: float) -> void:
     var input_2d := move_input
     if not hud or not hud.has_method("has_touch_input") or not hud.has_touch_input():
         input_2d = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    var direction := Vector3(input_2d.x, 0.0, input_2d.y).rotated(Vector3.UP, camera_yaw).normalized()
-    var boosting := sprinting or flight_boost or Input.is_key_pressed(KEY_SHIFT)
-    var speed := (22.0 if boosting else 14.0) if flight_mode else (SPRINT_SPEED if boosting else WALK_SPEED)
 
-    if direction:
+    var direction := Vector3(input_2d.x, 0.0, input_2d.y).rotated(Vector3.UP, camera_yaw).normalized()
+    var boosting := sprinting or (flight_boost and flight_mode) or Input.is_key_pressed(KEY_SHIFT)
+    var speed := FLIGHT_BOOST_SPEED if flight_mode and boosting else FLIGHT_SPEED if flight_mode else SPRINT_SPEED if boosting else WALK_SPEED
+
+    if direction.length_squared() > 0.0001:
         velocity.x = direction.x * speed
         velocity.z = direction.z * speed
         var target_yaw := atan2(-direction.x, -direction.z)
@@ -64,33 +66,35 @@ func _physics_process(delta: float) -> void:
 
     if flight_mode:
         var vertical := float(flight_up or Input.is_key_pressed(KEY_E)) - float(flight_down or Input.is_key_pressed(KEY_Q))
-        velocity.y = vertical * (16.0 if boosting else 9.0)
+        velocity.y = vertical * (FLIGHT_BOOST_SPEED if boosting else FLIGHT_SPEED)
         if jump_requested:
             flight_mode = false
             velocity.y = -2.0
     else:
         if not is_on_floor():
-            velocity.y -= 18.0 * delta
+            velocity.y -= GRAVITY * delta
         elif jump_requested or Input.is_key_just_pressed(KEY_SPACE):
             velocity.y = JUMP_VELOCITY
+
     jump_requested = false
     move_and_slide()
 
-    camera_pivot.rotation.y = camera_yaw
-    camera_pivot.rotation.x = camera_pitch
     var target := global_position + Vector3(0.0, 1.35, 0.0)
-    var camera_offset := Vector3(0.0, 2.0, camera_distance)
-    if flight_mode:
-        camera_offset = Vector3(0.0, 3.0, camera_distance + 2.0)
-    var desired := target + camera_offset.rotated(Vector3.UP, camera_yaw)
-    camera.global_position = camera.global_position.lerp(desired, min(1.0, delta * 5.0))
+    var distance := camera_distance + (2.0 if flight_mode else 0.0)
+    var camera_offset := Vector3(0.0, 0.0, distance)
+    camera_offset = camera_offset.rotated(Vector3.RIGHT, camera_pitch)
+    camera_offset = camera_offset.rotated(Vector3.UP, camera_yaw)
+    var desired := target + camera_offset
+    camera.global_position = camera.global_position.lerp(desired, minf(1.0, delta * 5.0))
     camera.look_at(target, Vector3.UP)
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+    if event is InputEventMouseButton and event.pressed:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         camera_yaw -= event.relative.x * MOUSE_SENSITIVITY
-        camera_pitch = clamp(camera_pitch - event.relative.y * MOUSE_SENSITIVITY, deg_to_rad(-55), deg_to_rad(15))
-    if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+        camera_pitch = clampf(camera_pitch - event.relative.y * MOUSE_SENSITIVITY, deg_to_rad(-55.0), deg_to_rad(15.0))
+    elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _build_body() -> void:
@@ -119,11 +123,11 @@ func _build_body() -> void:
     visual.add_child(right_leg)
     var left_arm := _capsule_mesh(0.10, 0.52, Color(0.78, 0.57, 0.40))
     left_arm.position = Vector3(-0.38, 1.08, 0.0)
-    left_arm.rotation.z = deg_to_rad(-12)
+    left_arm.rotation.z = deg_to_rad(-12.0)
     visual.add_child(left_arm)
     var right_arm := _capsule_mesh(0.10, 0.52, Color(0.78, 0.57, 0.40))
     right_arm.position = Vector3(0.38, 1.08, 0.0)
-    right_arm.rotation.z = deg_to_rad(12)
+    right_arm.rotation.z = deg_to_rad(12.0)
     visual.add_child(right_arm)
 
 func _capsule_mesh(radius: float, height: float, color: Color) -> MeshInstance3D:
@@ -155,38 +159,45 @@ func _mat(color: Color) -> StandardMaterial3D:
     return material
 
 func _build_camera() -> void:
-    camera_pivot = Node3D.new()
-    camera_pivot.position = Vector3(0.0, 1.4, 0.0)
-    add_child(camera_pivot)
     camera = Camera3D.new()
+    camera.name = "ThirdPersonCamera"
     camera.current = true
     camera.fov = 70.0
-    camera.position = Vector3(0.0, 2.0, 7.0)
+    camera.position = Vector3(0.0, 2.0, camera_distance)
     add_child(camera)
 
 func _build_hud() -> void:
-    var script = load("res://scripts/mobile_hud.gd")
+    var hud_script: Script = load("res://scripts/mobile_hud.gd")
+    if hud_script == null:
+        push_error("Mobile HUD script could not be loaded.")
+        return
+
     hud = CanvasLayer.new()
     hud.name = "MobileHUD"
     add_child(hud)
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.add_child(root)
-    var joystick = script.new()
+
+    var joystick = hud_script.new()
     joystick.name = "VirtualJoystick"
     joystick.player = self
     root.add_child(joystick)
 
-    _add_hold_button(root, "SPRINT", Vector2(-150, -190), func(value: bool): sprinting = value)
-    _add_press_button(root, "JUMP", Vector2(-130, -95), func(): jump_requested = true)
-    _add_toggle_button(root, "FLY: OFF", Vector2(-150, -265), func(value: bool):
+    _add_hold_button(root, "SPRINT", Vector2(-150.0, -190.0), func(value: bool): sprinting = value)
+    _add_press_button(root, "JUMP", Vector2(-130.0, -95.0), func(): jump_requested = true)
+    _add_toggle_button(root, "FLY: OFF", Vector2(-150.0, -265.0), func(value: bool):
         flight_mode = value
         if flight_mode:
             velocity.y = 0.0
+        else:
+            flight_up = false
+            flight_down = false
+            flight_boost = false
     )
-    _add_hold_button(root, "UP", Vector2(-265, -205), func(value: bool): flight_up = value)
-    _add_hold_button(root, "DOWN", Vector2(-265, -140), func(value: bool): flight_down = value)
-    _add_hold_button(root, "BOOST", Vector2(-150, -335), func(value: bool): flight_boost = value)
+    _add_hold_button(root, "UP", Vector2(-265.0, -205.0), func(value: bool): flight_up = value)
+    _add_hold_button(root, "DOWN", Vector2(-265.0, -140.0), func(value: bool): flight_down = value)
+    _add_hold_button(root, "BOOST", Vector2(-150.0, -335.0), func(value: bool): flight_boost = value)
 
     var hint := Label.new()
     hint.text = "Left: move   |   Right: look   |   E/Q: altitude"
@@ -194,10 +205,10 @@ func _build_hud() -> void:
     hint.anchor_right = 0.5
     hint.anchor_top = 1.0
     hint.anchor_bottom = 1.0
-    hint.offset_left = -180
-    hint.offset_top = -30
-    hint.offset_right = 180
-    hint.offset_bottom = -8
+    hint.offset_left = -180.0
+    hint.offset_top = -30.0
+    hint.offset_right = 180.0
+    hint.offset_bottom = -8.0
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hint.add_theme_color_override("font_color", Color.WHITE)
     hint.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -205,15 +216,15 @@ func _build_hud() -> void:
 
 func _style_button(button: Button, text_value: String, offset: Vector2) -> void:
     button.text = text_value
-    button.custom_minimum_size = Vector2(108, 48)
+    button.custom_minimum_size = Vector2(108.0, 48.0)
     button.anchor_left = 1.0
     button.anchor_top = 1.0
     button.anchor_right = 1.0
     button.anchor_bottom = 1.0
     button.offset_left = offset.x
     button.offset_top = offset.y
-    button.offset_right = offset.x + 108
-    button.offset_bottom = offset.y + 48
+    button.offset_right = offset.x + 108.0
+    button.offset_bottom = offset.y + 48.0
     button.add_theme_color_override("font_color", Color.WHITE)
 
 func _add_hold_button(root: Control, label: String, offset: Vector2, callback: Callable) -> void:
@@ -244,4 +255,4 @@ func add_move_input(value: Vector2) -> void:
 
 func add_look_input(delta: Vector2) -> void:
     camera_yaw -= delta.x * TOUCH_SENSITIVITY
-    camera_pitch = clamp(camera_pitch - delta.y * TOUCH_SENSITIVITY, deg_to_rad(-55), deg_to_rad(15))
+    camera_pitch = clampf(camera_pitch - delta.y * TOUCH_SENSITIVITY, deg_to_rad(-55.0), deg_to_rad(15.0))
