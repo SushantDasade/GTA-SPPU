@@ -37,7 +37,8 @@ func _setup_input_actions() -> void:
         "move_left": [KEY_A, KEY_LEFT],
         "move_right": [KEY_D, KEY_RIGHT],
         "move_forward": [KEY_W, KEY_UP],
-        "move_back": [KEY_S, KEY_DOWN]
+        "move_back": [KEY_S, KEY_DOWN],
+        "jump": [KEY_SPACE]
     }
     for action in mappings:
         if not InputMap.has_action(action):
@@ -76,7 +77,7 @@ func _physics_process(delta: float) -> void:
             velocity.y -= GRAVITY * delta
         elif jump_requested:
             velocity.y = JUMP_VELOCITY
-        elif Input.is_key_just_pressed(KEY_SPACE):
+        elif Input.is_action_just_pressed("jump"):
             velocity.y = JUMP_VELOCITY
 
     jump_requested = false
