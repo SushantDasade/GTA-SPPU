@@ -22,6 +22,7 @@ var camera_distance := 7.0
 var hud: CanvasLayer
 var joystick_control: Control
 var camera: Camera3D
+var flight_toggle_button: Button
 
 func _ready() -> void:
     name = "Player"
@@ -70,7 +71,7 @@ func _physics_process(delta: float) -> void:
         var vertical := float(flight_up or Input.is_key_pressed(KEY_E)) - float(flight_down or Input.is_key_pressed(KEY_Q))
         velocity.y = vertical * (FLIGHT_BOOST_SPEED if boosting else FLIGHT_SPEED)
         if jump_requested:
-            flight_mode = false
+            _set_flight_mode(false)
             velocity.y = -2.0
     else:
         if not is_on_floor():
@@ -196,15 +197,7 @@ func _build_hud() -> void:
 
     _add_hold_button(root, "SPRINT", Vector2(-150.0, -190.0), func(value: bool): sprinting = value)
     _add_press_button(root, "JUMP", Vector2(-130.0, -95.0), func(): jump_requested = true)
-    _add_toggle_button(root, "FLY: OFF", Vector2(-150.0, -265.0), func(value: bool):
-        flight_mode = value
-        if flight_mode:
-            velocity.y = 0.0
-        else:
-            flight_up = false
-            flight_down = false
-            flight_boost = false
-    )
+    flight_toggle_button = _add_toggle_button(root, "FLY: OFF", Vector2(-150.0, -265.0))
     _add_hold_button(root, "UP", Vector2(-265.0, -205.0), func(value: bool): flight_up = value)
     _add_hold_button(root, "DOWN", Vector2(-265.0, -140.0), func(value: bool): flight_down = value)
     _add_hold_button(root, "BOOST", Vector2(-150.0, -335.0), func(value: bool): flight_boost = value)
@@ -250,15 +243,25 @@ func _add_press_button(root: Control, label: String, offset: Vector2, callback: 
     button.pressed.connect(callback)
     root.add_child(button)
 
-func _add_toggle_button(root: Control, label: String, offset: Vector2, callback: Callable) -> void:
+func _add_toggle_button(root: Control, label: String, offset: Vector2) -> Button:
     var button := Button.new()
     _style_button(button, label, offset)
     button.toggle_mode = true
-    button.toggled.connect(func(value: bool):
-        button.text = "FLY: ON" if value else "FLY: OFF"
-        callback.call(value)
-    )
+    button.toggled.connect(_set_flight_mode)
     root.add_child(button)
+    return button
+
+func _set_flight_mode(enabled: bool) -> void:
+    flight_mode = enabled
+    if is_instance_valid(flight_toggle_button):
+        flight_toggle_button.set_pressed_no_signal(enabled)
+        flight_toggle_button.text = "FLY: ON" if enabled else "FLY: OFF"
+    if enabled:
+        velocity.y = 0.0
+    else:
+        flight_up = false
+        flight_down = false
+        flight_boost = false
 
 func add_move_input(value: Vector2) -> void:
     move_input = value
