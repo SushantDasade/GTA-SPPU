@@ -83,3 +83,15 @@ Do not start building models until:
 2. Major road junctions are checked against the official campus map and satellite imagery.
 3. The 411-acre published area discrepancy is understood rather than hidden by arbitrary scaling.
 4. Key reference points (Main Gate, Main Building, Jayakar Library, Sports Complex, IUCAA and hostel clusters) are placed from measured map coordinates.
+
+## Version 1.6: second-pass code review and defensive fixes
+
+- Corrected the mobile joystick node reference so player movement reads the actual HUD control.
+- Added a runtime type check when instantiating the mobile HUD script; a wrong script base type now reports a clear error instead of being assigned blindly.
+- Added a missing-player-controller guard before spawning the player.
+- Kept the third-person camera pitch in the camera offset calculation.
+- Kept the mobile look-touch region above the action-button area.
+- Set the handheld display orientation to landscape.
+- Re-fetched the changed scripts from GitHub after committing to verify the saved contents.
+
+This is a source review and defensive-fix pass, not a claim of runtime certification. Godot 4.7.2 editor/import/play testing on Android is still required. Known limitations remain: the campus map is a hand-traced schematic, buildings and named POIs are not yet modelled, and the HUD does not yet support drag-to-reposition, resizing, opacity controls, or saved layouts.
