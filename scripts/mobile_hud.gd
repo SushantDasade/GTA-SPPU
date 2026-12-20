@@ -30,7 +30,7 @@ func _input(event: InputEvent) -> void:
                 queue_redraw()
             # Keep the look zone above the action buttons so pressing HUD buttons
             # does not also drag the camera.
-            elif event.position.x > screen.x * 0.52 and event.position.y < screen.y * 0.58 and look_touch == -1:
+            elif event.position.x > screen.x * 0.52 and event.position.y < screen.y * 0.48 and look_touch == -1:
                 look_touch = event.index
                 look_last = event.position
         else:
