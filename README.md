@@ -105,11 +105,13 @@ Do not start building models until:
 This is a source review and defensive-fix pass, not a claim of runtime certification. Godot 4.7.2 editor/import/play testing on Android is still required. Known limitations remain: the campus map is a hand-traced schematic, buildings and named POIs are not yet modelled, and the HUD does not yet support drag-to-reposition, resizing, opacity controls, or saved layouts.
 
 
-## Version 1.8: Main Building integration
+## Version 1.8: Main Building placement correction
 
-- Added the Main Building scene under `scenes/buildings/main_building.tscn` and instantiated it from the campus world.
-- Occupied the large central-east reserved footprint (removed its empty plot marker).
-- Placement centre is traced-plan coordinate (832.5, 592.5); the model's long axis is aligned north-south and its entrance faces east.
-- Placement is provisional: the source plan is schematic and the Main Building footprint/location has not yet been confirmed against a georeferenced campus source.
-- The integrated scene is a lightweight blockout using the model's estimated overall footprint and massing. It is **not** the detailed 1.8.1 model export; detailed facade/windows/entrance elements still need to be merged.
-- Static source review only. Godot 4.7.2 import, parser, collision and Android runtime checks remain pending.
+- Main Building is landmark **9 (Main Building & VC's Office)** on the user-provided Pune University Campus plan.
+- Moved the building from the earlier incorrect eastern placement to the central location shown on the plan, just south-west of the central road junction.
+- Approximate centre in the current traced source coordinate system: (605, 545). This is an image-trace placement, not a surveyed coordinate.
+- The model's 91.4 m long axis remains north-south; its entrance faces east toward the internal approach road.
+- Removed the overlapping central reserved-plot placeholder so the building is not drawn over a white empty plot.
+- The plan scan and current campus trace are schematic and have not been georeferenced. Confirm alignment and setbacks in the Android build before treating this as a final survey-accurate location.
+- The current repository scene at `scenes/buildings/main_building.tscn` remains a simplified blockout. The detailed v1.8.1 scene from the separate ZIP has not yet been transferred into this repository.
+- Static coordinate/source review only. Godot 4.7.2 import, parser, collision and Android runtime checks remain pending.
