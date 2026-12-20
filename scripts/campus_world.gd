@@ -214,8 +214,11 @@ func _build_boundary_line() -> void:
         parent.add_child(wall)
 
 func _build_player() -> void:
-    var player_script = load("res://scripts/player_controller.gd")
-    var player = CharacterBody3D.new()
+    var player_script := load("res://scripts/player_controller.gd") as Script
+    if player_script == null:
+        push_error("Player controller script could not be loaded.")
+        return
+    var player := CharacterBody3D.new()
     player.set_script(player_script)
     var spawn := _to_world_point(Vector2(550.0, 600.0))
     player.position = Vector3(spawn.x, 0.15, spawn.y)
