@@ -59,7 +59,6 @@ var empty_plots: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(805,165),Vector2(822,175),Vector2(805,210),Vector2(790,200)]),
     # Central academic and administrative clusters.
     PackedVector2Array([Vector2(485,500),Vector2(550,505),Vector2(540,565),Vector2(470,555)]),
-    PackedVector2Array([Vector2(575,505),Vector2(635,510),Vector2(630,585),Vector2(570,580)]),
     PackedVector2Array([Vector2(455,585),Vector2(485,590),Vector2(480,620),Vector2(450,615)]),
     PackedVector2Array([Vector2(500,590),Vector2(530,595),Vector2(525,625),Vector2(495,620)]),
     PackedVector2Array([Vector2(545,610),Vector2(575,615),Vector2(570,645),Vector2(540,640)]),
@@ -67,7 +66,7 @@ var empty_plots: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(650,465),Vector2(680,475),Vector2(675,505),Vector2(645,495)]),
     PackedVector2Array([Vector2(700,475),Vector2(730,485),Vector2(725,515),Vector2(695,505)]),
     PackedVector2Array([Vector2(735,520),Vector2(765,530),Vector2(755,560),Vector2(725,550)]),
-    # ReservedPlot_18 is occupied by the Main Building scene instantiated below.
+    # ReservedPlot_10 (central Main Building footprint) is occupied by the Main Building scene.
     # Southern services and residential footprints.
     PackedVector2Array([Vector2(810,680),Vector2(840,690),Vector2(835,720),Vector2(805,710)]),
     PackedVector2Array([Vector2(850,705),Vector2(880,715),Vector2(875,745),Vector2(845,735)]),
@@ -162,15 +161,17 @@ func _build_empty_plots() -> void:
         parent.add_child(plot)
 
 func _build_main_building() -> void:
-    # Estimated 91.4 m long axis aligned north-south inside the large central-east
-    # reserved footprint. The model entrance (+Z) faces east after this rotation.
-    # The source campus plan is schematic, so this placement remains provisional.
+    # Main Building is landmark 9 on the supplied Pune University Campus plan.
+    # The plan places it just south-west of the central road junction, not in the
+    # large eastern plot used by the earlier provisional placement.
+    # Approximate source-plan centre: (605, 545). Keep the model's 91.4 m
+    # north-south axis and face the entrance east toward the internal approach.
     var building := MAIN_BUILDING_SCENE.instantiate() as Node3D
     if building == null:
         push_error("Main Building scene could not be instantiated as Node3D.")
         return
     building.name = "SPPU_Main_Building"
-    var world_centre := _to_world_point(Vector2(832.5, 592.5))
+    var world_centre := _to_world_point(Vector2(605.0, 545.0))
     building.position = Vector3(world_centre.x, 0.0, world_centre.y)
     building.rotation.y = deg_to_rad(90.0)
     add_child(building)
