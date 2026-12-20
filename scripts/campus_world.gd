@@ -31,7 +31,7 @@ var campus_boundary := PackedVector2Array([
 # Intersections are deliberately shared in this common image coordinate space.
 var road_paths: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(52, 165), Vector2(115, 170), Vector2(205, 165), Vector2(300, 155), Vector2(385, 200), Vector2(470, 235), Vector2(555, 265), Vector2(650, 280), Vector2(750, 300), Vector2(840, 385), Vector2(900, 430)]),
-    PackedVector2Array([Vector2(670, 55), Vector2(675, 160), Vector2(675, 255), Vector2(675, 350), Vector2(650, 430), Vector2(610, 475), Vector2(550, 500), Vector2(490, 520), Vector2(455, 565), Vector2(440, 625), Vector2(475, 690), Vector2(540, 770), Vector2(600, 860), Vector2(650, 970), Vector2(710, 1110)]),
+    PackedVector2Array([Vector2(670, 55), Vector2(675, 160), Vector2(675, 255), Vector2(675, 350), Vector2(650, 430), Vector2(610, 475), Vector2(550, 500), Vector2(490, 520), Vector2(455, 565), Vector2(440, 625), Vector2(475, 690), Vector2(540, 770), Vector2(600, 860), Vector2(650, 970), Vector2(700, 1060)]),
     PackedVector2Array([Vector2(310, 315), Vector2(385, 255), Vector2(465, 245), Vector2(555, 265)]),
     PackedVector2Array([Vector2(485, 800), Vector2(545, 755), Vector2(620, 710), Vector2(690, 675), Vector2(765, 650), Vector2(850, 650), Vector2(900, 680)]),
     PackedVector2Array([Vector2(650, 430), Vector2(710, 450), Vector2(770, 485), Vector2(805, 550), Vector2(790, 640)]),
@@ -39,7 +39,7 @@ var road_paths: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(440, 625), Vector2(380, 600), Vector2(320, 555), Vector2(275, 500), Vector2(245, 465)]),
     PackedVector2Array([Vector2(550, 500), Vector2(520, 445), Vector2(530, 380), Vector2(580, 320), Vector2(650, 280)]),
     PackedVector2Array([Vector2(455, 565), Vector2(400, 545), Vector2(365, 500), Vector2(350, 440)]),
-    PackedVector2Array([Vector2(710, 1110), Vector2(805, 1080), Vector2(900, 1035), Vector2(990, 970), Vector2(1070, 885)]),
+    PackedVector2Array([Vector2(700, 1060), Vector2(805, 1080), Vector2(900, 1035), Vector2(990, 970), Vector2(1070, 885)]),
     PackedVector2Array([Vector2(760, 300), Vector2(785, 370), Vector2(790, 450), Vector2(765, 520), Vector2(765, 650)]),
     PackedVector2Array([Vector2(620, 710), Vector2(650, 770), Vector2(690, 825), Vector2(760, 825)])
 ]
@@ -76,7 +76,6 @@ var empty_plots: Array[PackedVector2Array] = [
     PackedVector2Array([Vector2(850,845),Vector2(880,855),Vector2(875,885),Vector2(845,875)]),
     PackedVector2Array([Vector2(955,790),Vector2(1060,785),Vector2(1095,890),Vector2(1000,920)]),
     PackedVector2Array([Vector2(900,1050),Vector2(970,1060),Vector2(955,1110),Vector2(885,1090)]),
-    PackedVector2Array([Vector2(610,1120),Vector2(675,1100),Vector2(710,1145),Vector2(640,1170)]),
     PackedVector2Array([Vector2(730,1000),Vector2(755,1005),Vector2(750,1035),Vector2(725,1030)]),
     PackedVector2Array([Vector2(765,1050),Vector2(790,1055),Vector2(785,1085),Vector2(760,1080)]),
     PackedVector2Array([Vector2(825,1100),Vector2(850,1105),Vector2(845,1135),Vector2(820,1130)])
